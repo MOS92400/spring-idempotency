@@ -110,8 +110,8 @@ An end-to-end module runs against the packaged services, so build it together wi
 ./mvnw -pl receipt-service,:receipt-service-e2e-tests -am verify
 ```
 
-`ride-service` and `rides-contract` fail the build below **80% line coverage** (JaCoCo), `receipt-service` and
-`ride-simulator` below 70%. Tests that need Docker are skipped on a machine without it, but CI runs all of them, so
+`ride-service`, `rides-contract`, `receipt-service` and `ride-simulator` all fail the build below **80% line
+coverage** (JaCoCo). Tests that need Docker are skipped on a machine without it, but CI runs all of them, so
 a change touching the database, Redis or Kafka is worth checking with Docker running.
 
 To run a service by hand, start the infrastructure with `docker compose up -d` and run it with the `local`

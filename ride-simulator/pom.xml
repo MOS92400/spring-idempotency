@@ -12,7 +12,6 @@
     <artifactId>ride-simulator</artifactId>
     <name>ride-simulator</name>
     <description>Books rides against ride-service the way a flaky mobile network does: answers lost, requests retried under the same key</description>
-    
 
     <dependencies>
         <dependency>
