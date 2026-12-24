@@ -51,6 +51,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -168,7 +169,8 @@ class RideControllerIntegrationTest {
         post(BODY).andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.type").value(ProblemTypes.PAYMENT_PROVIDER_UNAVAILABLE.toString()))
                 .andExpect(jsonPath("$.detail")
-                        .value("The payment could not be completed. Retry the request with the same Idempotency-Key."));
+                        .value("The payment could not be completed. Retry the request with the same Idempotency-Key."))
+                .andExpect(header().string("Retry-After", "5"));
     }
 
     @Test

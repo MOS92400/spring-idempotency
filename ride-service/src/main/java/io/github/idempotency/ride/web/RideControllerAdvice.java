@@ -39,6 +39,9 @@ public class RideControllerAdvice extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(RideControllerAdvice.class);
 
+    // Short because the failure is transient; the retry runs under the same Stripe key, so it cannot charge twice.
+    private static final int RETRY_AFTER_SECONDS = 5;
+
     private final Clock clock;
 
     public RideControllerAdvice(Clock clock) {
@@ -59,10 +62,13 @@ public class RideControllerAdvice extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(PaymentProviderException.class)
-    public ProblemDetail handlePaymentProviderException(PaymentProviderException exception,
-                                                        HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handlePaymentProviderException(PaymentProviderException exception,
+                                                                        HttpServletRequest request) {
         log.error("Payment provider failed for {}", request.getRequestURI(), exception);
-        return Problems.paymentProviderUnavailable(request.getRequestURI(), clock.instant());
+        ProblemDetail problem = Problems.paymentProviderUnavailable(request.getRequestURI(), clock.instant());
+        return ResponseEntity.status(problem.getStatus())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(RETRY_AFTER_SECONDS))
+                .body(problem);
     }
 
     @ExceptionHandler(IdempotencyKeyReusedException.class)
